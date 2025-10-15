@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SO Cliente vs Servidor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+            animation: pulse 6s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.3; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 0.6; }
+        }
+        
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 3px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 24px 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            background: none;
+            font-size: 1.05em;
+            position: relative;
+            color: #666;
+        }
+        
+        .tab::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+            border-radius: 4px 4px 0 0;
+        }
+        
+        .tab:hover {
+            background: rgba(102, 126, 234, 0.08);
+            color: #667eea;
+        }
+        
+        .tab.active::after {
+            width: 100%;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        .content {
+            display: none;
+            padding: 50px 40px;
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: scaleX(0);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.25);
+            border-color: rgba(102, 126, 234, 0.2);
+        }
+        
+        .card h3 {
+            color: #1a1a2e;
+            margin-bottom: 18px;
+            font-size: 1.6em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+        }
+        
+        .icon {
+            font-size: 2em;
+            display: inline-block;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .card:hover .icon {
+            transform: rotate(360deg) scale(1.2);
+        }
+        
+        .feature-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+        
+        .feature-list li {
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            opacity: 0;
+            animation: slideIn 0.5s forwards;
+            transition: all 0.3s;
+        }
+        
+        .feature-list li:hover {
+            padding-left: 8px;
+            background: rgba(102, 126, 234, 0.04);
+            border-radius: 8px;
+        }
+        
+        .feature-list li:nth-child(1) { animation-delay: 0.1s; }
+        .feature-list li:nth-child(2) { animation-delay: 0.15s; }
+        .feature-list li:nth-child(3) { animation-delay: 0.2s; }
+        .feature-list li:nth-child(4) { animation-delay: 0.25s; }
+        .feature-list li:nth-child(5) { animation-delay: 0.3s; }
+        .feature-list li:nth-child(6) { animation-delay: 0.35s; }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .checkmark {
+            color: #10b981;
+            font-weight: bold;
+            min-width: 20px;
+            font-size: 1.1em;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        .comparison-table th {
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            color: white;
+            padding: 24px;
+            text-align: left;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        
+        .comparison-table td {
+            padding: 22px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+        
+        .comparison-table tr {
+            transition: all 0.3s;
+        }
+        
+        .comparison-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .comparison-table tbody tr:hover {
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.08), rgba(118, 75, 162, 0.08));
+            transform: scale(1.01);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        
+        .comparison-table tbody tr:hover td {
+            color: #1a1a2e;
+            font-weight: 500;
+        }
+        
+        .client-col {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        }
+        
+        .server-col {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        }
+        
+        .examples {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .example-box {
+            flex: 1;
+            min-width: 280px;
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+        
+        .example-box:hover {
+            transform: translateY(-10px) rotate(-1deg);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+        
+        .example-box h4 {
+            color: #1a1a2e;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+        }
+        
+        .example-box ul {
+            list-style: none;
+        }
+        
+        .example-box li {
+            padding: 12px 0;
+            color: #555;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border-radius: 8px;
+            padding-left: 8px;
+        }
+        
+        .example-box li:hover {
+            transform: translateX(12px);
+            color: #667eea;
+            font-weight: 600;
+            background: rgba(102, 126, 234, 0.06);
+            padding-left: 16px;
+        }
+        
+        .example-box li:before {
+            content: "▸ ";
+            color: #667eea;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .example-box li:hover:before {
+            content: "▶ ";
+            animation: bounce 0.6s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(6px); }
+        }
+        
+        .comparison-highlight {
+            display: none;
+            margin-top: 30px;
+            padding: 32px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 16px;
+            border-left: 6px solid #f59e0b;
+            animation: slideDown 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.2);
+        }
+        
+        .comparison-highlight.show {
+            display: block;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .comparison-highlight h3 {
+            color: #92400e;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .spec-card {
+            background: white;
+            border-left: 5px solid #667eea;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .spec-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 16px 50px rgba(102, 126, 234, 0.25);
+            border-left-width: 8px;
+        }
+        
+        .spec-card h4 {
+            color: #667eea;
+            margin-bottom: 14px;
+            font-size: 1.2em;
+            transition: all 0.3s;
+            font-weight: 700;
+        }
+        
+        .spec-card:hover h4 {
+            transform: translateX(6px);
+        }
+        
+        .spec-card p {
+            color: #555;
+            line-height: 1.7;
+            margin: 8px 0;
+        }
+        
+        .spec-card.active {
+            background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+            border-left-color: #10b981;
+            transform: scale(1.05);
+        }
+        
+        .selector-btn {
+            padding: 18px 36px;
+            border: 3px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .selector-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translate(-50%, -50%);
+        }
+        
+        .selector-btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+        
+        .selector-btn:hover {
+            color: white;
+            transform: scale(1.08);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        .selector-btn span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .selector-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .interactive-selector {
+            display: flex;
+            gap: 20px;
+            margin: 40px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+        
+        h2 {
+            color: #1a1a2e;
+            margin-bottom: 30px;
+            font-size: 2em;
+            font-weight: 800;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            header h1 {
+                font-size: 2em;
+            }
+            
+            .interactive-selector {
+                flex-direction: column;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖥️ Diferencias entre sistema operativo cliente y servidor </h1>
+            <p>Análisis comparativo detallado - Windows 11 Pro vs Windows Server 2022</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('general')">Vista general</button>
+            <button class="tab" onclick="showTab('tecnica')">Comparación </button>
+            <button class="tab" onclick="showTab('especifica')">Ejemplos </button>
+            <button class="tab" onclick="showTab('interactivo')">Diferencia</button>
+        </div>
+        
+        <div id="general" class="content active">
+            <h2>Diferencias fundamentales</h2>
+            
+            <div class="comparison-grid">
+                <div class="card" onclick="toggleCard(this)">
+                    <h3><span class="icon">💻</span> SO cliente (Windows 11 Pro)</h3>
+                    <p style="color: #666; margin-bottom: 20px;">Diseñado para usuarios finales y tareas individuales</p>
+                    <ul class="feature-list">
+                        <li><span class="checkmark">✓</span> <strong>Propósito:</strong> Uso personal y profesional individual</li>
+                        <li><span class="checkmark">✓</span> <strong>Interfaz:</strong> Gráfica intuitiva y amigable</li>
+                        <li><span class="checkmark">✓</span> <strong>Aplicaciones:</strong> Ofimática, multimedia, navegación</li>
+                        <li><span class="checkmark">✓</span> <strong>Usuarios:</strong> Limitado (generalmente 1-5 usuarios)</li>
+                        <li><span class="checkmark">✓</span> <strong>Rendimiento:</strong> Optimizado para escritorio</li>
+                        <li><span class="checkmark">✓</span> <strong>Recursos:</strong> Moderados (8-32 GB RAM típico)</li>
+                    </ul>
+                </div>
+                
+                <div class="card" onclick="toggleCard(this)">
+                    <h3><span class="icon">🖧</span> SO servidor (Windows Server 2022)</h3>
+                    <p style="color: #666; margin-bottom: 20px;">Diseñado para servicios empresariales y múltiples usuarios</p>
+                    <ul class="feature-list">
+                        <li><span class="checkmark">✓</span> <strong>Propósito:</strong> Servicios de red y aplicaciones empresariales</li>
+                        <li><span class="checkmark">✓</span> <strong>Interfaz:</strong> Opcional, puede ser solo línea de comandos</li>
+                        <li><span class="checkmark">✓</span> <strong>Aplicaciones:</strong> Bases de datos, web, correo, archivos</li>
+                        <li><span class="checkmark">✓</span> <strong>Usuarios:</strong> Ilimitado (cientos o miles simultáneos)</li>
+                        <li><span class="checkmark">✓</span> <strong>Rendimiento:</strong> Optimizado para servicios 24/7</li>
+                        <li><span class="checkmark">✓</span> <strong>Recursos:</strong> Altos (64-512 GB RAM o más)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="examples">
+                <div class="example-box">
+                    <h4>¿Donde se utiliza un SO cliente?</h4>
+                    <ul>
+                        <li onclick="showDetail('Trabajo de oficina: Edición de documentos, hojas de cálculo, presentaciones')">Trabajo de oficina diario</li>
+                        <li onclick="showDetail('Navegación web: Acceso a internet, correo electrónico personal')">Navegación web y correo</li>
+                        <li onclick="showDetail('Ofimática: Microsoft Office, Google Workspace, LibreOffice')">Edición de documentos</li>
+                        <li onclick="showDetail('Diseño: Photoshop, Illustrator, CorelDraw para uso personal')">Diseño gráfico personal</li>
+                        <li onclick="showDetail('Gaming: Videojuegos, streaming de contenido multimedia')">Gaming y entretenimiento</li>
+                        <li onclick="showDetail('Desarrollo: IDE, compiladores, testing en entorno local')">Desarrollo de software local</li>
+                    </ul>
+                </div>
+                
+                <div class="example-box">
+                    <h4>¿Donde se utiliza un SO servidor? </h4>
+                    <ul>
+                        <li onclick="showDetail('Web Hosting: IIS, Apache, múltiples sitios web simultáneos')">Hosting de sitios web</li>
+                        <li onclick="showDetail('Bases de datos: SQL Server, MySQL, PostgreSQL en producción')">Gestión de bases de datos</li>
+                        <li onclick="showDetail('Active Directory: Gestión centralizada de usuarios y permisos')">Active Directory empresarial</li>
+                        <li onclick="showDetail('Archivos: Compartir archivos con cientos de usuarios simultáneos')">Servidor de archivos corporativo</li>
+                        <li onclick="showDetail('Virtualización: Hyper-V con múltiples VMs, alta disponibilidad')">Virtualización de servidores</li>
+                        <li onclick="showDetail('Exchange: Correo corporativo para toda la organización')">Servicios de correo Exchange</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="detailBox" class="comparison-highlight">
+                <h3>Información </h3>
+                <p id="detailText" style="color: #555; line-height: 1.8;"></p>
+            </div>
+        </div>
+        
+        <div id="tecnica" class="content">
+            <h2>Comparación técnica </h2>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Característica</th>
+                        <th class="client-col">Windows 11 Pro (Cliente)</th>
+                        <th class="server-col">Windows Server 2022 (Servidor)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Procesadores soportados</strong></td>
+                        <td>Hasta 2 CPU físicas</td>
+                        <td>Hasta 64 CPU físicas / 512 cores lógicos</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>RAM máxima</strong></td>
+                        <td>2 TB (Pro), 128 GB (Home)</td>
+                        <td>48 TB (Datacenter), 24 TB (Standard)</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Conexiones de red</strong></td>
+                        <td>Limitadas (20 conexiones SMB)</td>
+                        <td>Ilimitadas</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Roles de servidor</strong></td>
+                        <td>No disponibles</td>
+                        <td>Active Directory, DNS, DHCP, IIS, etc.</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Virtualización</strong></td>
+                        <td>Hyper-V básico (Client)</td>
+                        <td>Hyper-V completo con clustering</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Backup empresarial</strong></td>
+                        <td>Windows Backup básico</td>
+                        <td>Windows Server Backup avanzado</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Clustering</strong></td>
+                        <td>No disponible</td>
+                        <td>Failover Clustering completo</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Almacenamiento</strong></td>
+                        <td>Básico</td>
+                        <td>Storage Spaces Direct, réplicas</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Licenciamiento</strong></td>
+                        <td>Por dispositivo</td>
+                        <td>Por núcleo + CALs de usuario/dispositivo</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Actualizaciones</strong></td>
+                        <td>Automáticas frecuentes</td>
+                        <td>Controladas, WSUS, LTSC</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Seguridad</strong></td>
+                        <td>Windows Defender, BitLocker</td>
+                        <td>Shielded VMs, guarded fabric, auditoría avanzada</td>
+                    </tr>
+                    <tr onclick="highlightRow(this)">
+                        <td><strong>Precio aproximado</strong></td>
+                        <td>$199 - $339 USD</td>
+                        <td>$969 - $6,155 USD (según edición)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="especifica" class="content">
+            <h2>Ejemplos de Windows 11 Pro vs Server 2022</h2>
+            
+            <div class="spec-grid">
+                <div class="spec-card" onclick="toggleSpecCard(this)">
+                    <h4>🔧 Gestión de dominios</h4>
+                    <p><strong>Cliente:</strong> Puede unirse a un dominio pero no crear uno.</p>
+                    <p><strong>Servidor:</strong> Puede actuar como controlador de dominio y gestionar Active Directory completo.</p>
+                </div>
+                
+                <div class="spec-card" onclick="toggleSpecCard(this)">
+                    <h4>🌐 Servicios web</h4>
+                    <p><strong>Cliente:</strong> IIS limitado (10 conexiones simultáneas).</p>
+                    <p><strong>Servidor:</strong> IIS completo sin límites de conexión, ideal para producción.</p>
+                </div>
+                
+                <div class="spec-card" onclick="toggleSpecCard(this)">
+                    <h4>💾 Compartir archivos</h4>
+                    <p><strong>Cliente:</strong> Máximo 20 conexiones SMB simultáneas.</p>
+                    <p><strong>Servidor:</strong> Conexiones ilimitadas, permisos avanzados NTFS y DFS.</p>
+                </div>
+                
+                <div class="spec-card" onclick="toggleSpecCard(this)">
+                    <h4>🔄 Alta disponibilidad</h4>
+                    <p><strong>Cliente:</strong> No tiene características de clustering.</p>
+                    <p><strong>Servidor:</strong> Failover clustering, balanceo de carga, replicación.</p>
+                </div>
+                
+                <div class="spec-card" onclick="toggleSpecCard(this)">
+                    <h4>📦 Contenedores</h4>
+                    <p><strong>Cliente:</strong> Soporte básico para Docker Desktop.</p>
+                    <p><strong>Servidor:</strong> Windows Containers nativos, integración Kubernetes.</p>
+                </div>
+                
+                <div class="spec-card" onclick="toggleSpecCard(this)">
+                    <h4>🛡️ Seguridad avanzada</h4>
+                    <p><strong>Cliente:</strong> Seguridad personal y de grupo de trabajo.</p>
+                    <p><strong>Servidor:</strong> GPOs avanzadas, auditoría detallada, certificados PKI.</p>
+                </div>
+                
+                <div class="spec-card" onclick="toggleSpecCard(this)">
+                    <h4>⚡ Gestión de energía</h4>
+                    <p><strong>Cliente:</strong> Optimizado para ahorro de energía, modo suspensión.</p>
+                    <p><strong>Servidor:</strong> Optimizado para rendimiento continuo, mínimo downtime.</p>
+                </div>
+                
+                <div class="spec-card" onclick="toggleSpecCard(this)">
+                    <h4>📊 Monitoreo</h4>
+                    <p><strong>Cliente:</strong> Monitor de rendimiento básico.</p>
+                    <p><strong>Servidor:</strong> System Center, métricas empresariales, alertas avanzadas.</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 50px; padding: 32px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 16px; border-left: 6px solid #f59e0b; box-shadow: 0 8px 30px rgba(245, 158, 11, 0.2);">
+                <h3 style="color: #92400e; margin-bottom: 15px; font-weight: 700;">Recomendación de Uso</h3>
+                <p style="color: #555; line-height: 1.8;">
+                    <strong>Usa un SO servidor cuando:</strong> Necesites hospedar servicios para múltiples usuarios, garantizar alta disponibilidad, gestionar una red empresarial, o ejecutar aplicaciones críticas 24/7.
+                </p>
+            </div>
+        </div>
+        
+        <div id="interactivo" class="content">
+            <h2>🎮 Comparador interactivo </h2>
+            <p style="color: #666; margin-bottom: 30px; font-size: 1.1em;">Selecciona diferentes características y ve cómo se comparan en tiempo real</p>
+            
+            <div class="interactive-selector">
+                <button class="selector-btn active" onclick="compareFeature('rendimiento')">
+                    <span>⚡ Rendimiento</span>
+                </button>
+                <button class="selector-btn" onclick="compareFeature('capacidad')">
+                    <span>💪 Capacidad</span>
+                </button>
+                <button class="selector-btn" onclick="compareFeature('costo')">
+                    <span>💰 Costo</span>
+                </button>
+                <button class="selector-btn" onclick="compareFeature('facilidad')">
+                    <span>😊 Facilidad de Uso</span>
+                </button>
+            </div>
+            
+            <div id="comparisonResult" style="margin-top: 40px;">
+                <div style="background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.08);">
+                    <h3 style="color: #1a1a2e; margin-bottom: 30px; font-size: 1.8em;">Comparación: <span id="featureName">Rendimiento</span></h3>
+                    
+                    <div style="margin-bottom: 40px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <span style="font-weight: 700; color: #10b981; font-size: 1.1em;">💻 SO Cliente</span>
+                            <span id="clientScore" style="font-weight: 800; font-size: 1.5em; color: #10b981;">85%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="clientProgress" class="progress-fill" style="width: 85%; background: linear-gradient(90deg, #10b981, #34d399);"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 40px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <span style="font-weight: 700; color: #667eea; font-size: 1.1em;">🖧 SO Servidor</span>
+                            <span id="serverScore" style="font-weight: 800; font-size: 1.5em; color: #667eea;">95%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="serverProgress" class="progress-fill" style="width: 95%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="featureDescription" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 28px; border-radius: 12px; border-left: 5px solid #667eea;">
+                        <p style="color: #555; line-height: 1.8; margin: 0;">
+                            <strong>Análisis de rendimiento:</strong> Los servidores están optimizados para cargas de trabajo pesadas y continuas, con procesadores multi-núcleo, grandes cantidades de RAM y sistemas de almacenamiento de alto rendimiento. Los sistemas cliente priorizan la eficiencia energética y el rendimiento en aplicaciones de escritorio.
+                        </p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                    <div style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); padding: 32px; border-radius: 16px; box-shadow: 0 8px 30px rgba(16, 185, 129, 0.15);">
+                        <h4 style="color: #065f46; margin-bottom: 20px; font-weight: 700; font-size: 1.2em;">✅ Ventajas Cliente</h4>
+                        <ul id="clientAdvantages" style="list-style: none; padding: 0;">
+                            <li style="padding: 8px 0; color: #065f46; font-weight: 500;">• Mejor para tareas de escritorio</li>
+                            <li style="padding: 8px 0; color: #065f46; font-weight: 500;">• Interfaz optimizada para usuario final</li>
+                            <li style="padding: 8px 0; color: #065f46; font-weight: 500;">• Menor consumo energético</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); padding: 32px; border-radius: 16px; box-shadow: 0 8px 30px rgba(102, 126, 234, 0.15);">
+                        <h4 style="color: #1e3a8a; margin-bottom: 20px; font-weight: 700; font-size: 1.2em;">✅ Ventajas Servidor</h4>
+                        <ul id="serverAdvantages" style="list-style: none; padding: 0;">
+                            <li style="padding: 8px 0; color: #1e3a8a; font-weight: 500;">• Procesamiento paralelo masivo</li>
+                            <li style="padding: 8px 0; color: #1e3a8a; font-weight: 500;">• Estabilidad en operación 24/7</li>
+                            <li style="padding: 8px 0; color: #1e3a8a; font-weight: 500;">• Manejo de múltiples conexiones</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                    <div style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); padding: 32px; border-radius: 16px; box-shadow: 0 8px 30px rgba(239, 68, 68, 0.15);">
+                        <h4 style="color: #991b1b; margin-bottom: 20px; font-weight: 700; font-size: 1.2em;">❌ Desventajas Cliente</h4>
+                        <ul id="clientDisadvantages" style="list-style: none; padding: 0;">
+                            <li style="padding: 8px 0; color: #991b1b; font-weight: 500;">• Limitado a 20 conexiones SMB</li>
+                            <li style="padding: 8px 0; color: #991b1b; font-weight: 500;">• Sin roles de servidor empresariales</li>
+                            <li style="padding: 8px 0; color: #991b1b; font-weight: 500;">• Capacidad de RAM limitada</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%); padding: 32px; border-radius: 16px; box-shadow: 0 8px 30px rgba(249, 115, 22, 0.15);">
+                        <h4 style="color: #9a3412; margin-bottom: 20px; font-weight: 700; font-size: 1.2em;">❌ Desventajas Servidor</h4>
+                        <ul id="serverDisadvantages" style="list-style: none; padding: 0;">
+                            <li style="padding: 8px 0; color: #9a3412; font-weight: 500;">• Costo de licencias elevado</li>
+                            <li style="padding: 8px 0; color: #9a3412; font-weight: 500;">• Requiere conocimientos avanzados</li>
+                            <li style="padding: 8px 0; color: #9a3412; font-weight: 500;">• Hardware especializado costoso</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        function toggleCard(card) {
+            card.classList.toggle('expanded');
+        }
+        
+        function toggleSpecCard(card) {
+            const allCards = document.querySelectorAll('.spec-card');
+            allCards.forEach(c => {
+                if (c !== card) c.classList.remove('active');
+            });
+            card.classList.toggle('active');
+        }
+        
+        function showDetail(text) {
+            const detailBox = document.getElementById('detailBox');
+            const detailText = document.getElementById('detailText');
+            detailText.textContent = text;
+            detailBox.classList.add('show');
+            
+            setTimeout(() => {
+                detailBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+        
+        function highlightRow(row) {
+            const allRows = document.querySelectorAll('.comparison-table tbody tr');
+            allRows.forEach(r => r.style.background = '');
+            row.style.background = 'linear-gradient(90deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15))';
+            
+            setTimeout(() => {
+                row.style.background = '';
+            }, 2000);
+        }
+        
+        function compareFeature(feature) {
+            const buttons = document.querySelectorAll('.selector-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.selector-btn').classList.add('active');
+            
+            const features = {
+                rendimiento: {
+                    name: 'Rendimiento',
+                    client: 85,
+                    server: 95,
+                    description: '<strong>Análisis de Rendimiento:</strong> Los servidores están optimizados para cargas de trabajo pesadas y continuas, con procesadores multi-núcleo, grandes cantidades de RAM y sistemas de almacenamiento de alto rendimiento. Los sistemas cliente priorizan la eficiencia energética y el rendimiento en aplicaciones de escritorio.',
+                    clientAdv: ['• Mejor para tareas de escritorio', '• Interfaz optimizada para usuario final', '• Menor consumo energético'],
+                    serverAdv: ['• Procesamiento paralelo masivo', '• Estabilidad en operación 24/7', '• Manejo de múltiples conexiones'],
+                    clientDis: ['• Limitado a 2 CPUs físicas', '• No optimizado para cargas 24/7', '• Menor capacidad de procesamiento paralelo'],
+                    serverDis: ['• Mayor consumo energético', '• Sobrecapacidad para tareas simples', '• Optimización no enfocada en escritorio']
+                },
+                capacidad: {
+                    name: 'Capacidad',
+                    client: 60,
+                    server: 100,
+                    description: '<strong>Análisis de Capacidad:</strong> Los servidores soportan hasta 48TB de RAM y 64 CPUs físicas, mientras que los clientes están limitados a 2TB de RAM y 2 CPUs. Esta diferencia permite a los servidores manejar cargas de trabajo masivas con miles de usuarios simultáneos.',
+                    clientAdv: ['• Suficiente para uso personal', '• Menor costo de hardware', '• Fácil de actualizar componentes'],
+                    serverAdv: ['• Soporte para hardware enterprise', '• Escalabilidad masiva', '• Redundancia y alta disponibilidad'],
+                    clientDis: ['• Máximo 20 conexiones SMB', '• RAM limitada (2TB máx)', '• Sin clustering ni failover'],
+                    serverDis: ['• Hardware extremadamente costoso', '• Requiere infraestructura especial', '• Complejidad en mantenimiento']
+                },
+                costo: {
+                    name: 'Costo',
+                    client: 95,
+                    server: 40,
+                    description: '<strong>Análisis de Costo:</strong> Los sistemas cliente son significativamente más económicos, con licencias desde $199. Los servidores pueden costar desde $969 hasta más de $6,000 solo en licenciamiento, sin contar el hardware especializado requerido.',
+                    clientAdv: ['• Licencias desde $199', '• Hardware más económico', '• Sin costos adicionales de CALs'],
+                    serverAdv: ['• ROI en entornos empresariales', '• Reduce costos operativos a largo plazo', '• Consolida múltiples servicios'],
+                    clientDis: ['• No escalable para empresas', '• Costos ocultos en limitaciones', '• Necesita múltiples licencias para equipos'],
+                    serverDis: ['• Licencias desde $969 hasta $6,155', '• CALs adicionales requeridas', '• Hardware enterprise muy costoso']
+                },
+                facilidad: {
+                    name: 'Facilidad de Uso',
+                    client: 100,
+                    server: 55,
+                    description: '<strong>Análisis de Facilidad:</strong> Los sistemas cliente tienen interfaces gráficas intuitivas diseñadas para usuarios sin conocimientos técnicos avanzados. Los servidores requieren conocimientos especializados de administración de sistemas, redes y seguridad.',
+                    clientAdv: ['• Interfaz intuitiva tipo escritorio', '• Configuración automática', '• No requiere conocimientos técnicos'],
+                    serverAdv: ['• PowerShell para automatización', '• Administración remota completa', '• Logs detallados para troubleshooting'],
+                    clientDis: ['• Opciones limitadas de configuración', '• Sin herramientas empresariales', '• Administración básica solamente'],
+                    serverDis: ['• Curva de aprendizaje pronunciada', '• Requiere certificaciones técnicas', '• Interface puede ser solo CLI']
+                }
+            };
+            
+            const selectedFeature = features[feature];
+            
+            document.getElementById('featureName').textContent = selectedFeature.name;
+            document.getElementById('clientScore').textContent = selectedFeature.client + '%';
+            document.getElementById('serverScore').textContent = selectedFeature.server + '%';
+            document.getElementById('featureDescription').innerHTML = '<p style="color: #555; line-height: 1.8; margin: 0;">' + selectedFeature.description + '</p>';
+            
+            const clientProgress = document.getElementById('clientProgress');
+            const serverProgress = document.getElementById('serverProgress');
+            
+            clientProgress.style.width = '0%';
+            serverProgress.style.width = '0%';
+            
+            setTimeout(() => {
+                clientProgress.style.width = selectedFeature.client + '%';
+                serverProgress.style.width = selectedFeature.server + '%';
+            }, 100);
+            
+            const clientAdvList = document.getElementById('clientAdvantages');
+            const serverAdvList = document.getElementById('serverAdvantages');
+            const clientDisList = document.getElementById('clientDisadvantages');
+            const serverDisList = document.getElementById('serverDisadvantages');
+            
+            clientAdvList.innerHTML = selectedFeature.clientAdv.map(adv => 
+                `<li style="padding: 8px 0; color: #065f46; font-weight: 500;">${adv}</li>`
+            ).join('');
+            
+            serverAdvList.innerHTML = selectedFeature.serverAdv.map(adv => 
+                `<li style="padding: 8px 0; color: #1e3a8a; font-weight: 500;">${adv}</li>`
+            ).join('');
+            
+            clientDisList.innerHTML = selectedFeature.clientDis.map(dis => 
+                `<li style="padding: 8px 0; color: #991b1b; font-weight: 500;">${dis}</li>`
+            ).join('');
+            
+            serverDisList.innerHTML = selectedFeature.serverDis.map(dis => 
+                `<li style="padding: 8px 0; color: #9a3412; font-weight: 500;">${dis}</li>`
+            ).join('');
+        }
+    </script>
+</body>
+</html>
